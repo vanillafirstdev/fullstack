@@ -36,9 +36,11 @@
 
 <section aria-labelledby="list-heading">
     <div class="toolbar">
-        <h2 id="list-heading">Bookmarks <small id="bookmark-count"></small></h2>
+        <!-- tabindex="-1": client.js can move focus here, but Tab skips it.
+             (–) shows until client.js knows the count. -->
+        <h2 id="list-heading" tabindex="-1">Bookmarks <small id="bookmark-count">(–)</small></h2>
     </div>
-    <div class="grid" id="bookmark-list" aria-live="polite">
+    <div class="grid" id="bookmark-list">
         <p class="notice">Loading bookmarks… If this message stays, the JavaScript didn't load:
            open the browser's developer tools console to see why.</p>
     </div>

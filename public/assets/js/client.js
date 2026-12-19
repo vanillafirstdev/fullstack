@@ -9,6 +9,7 @@ import { validateBookmark, showErrors, clearFixedError } from "./lib/validate.js
 
 const form = document.getElementById("bookmark-form");
 const list = document.getElementById("bookmark-list");
+const listHeading = document.getElementById("list-heading");
 const count = document.getElementById("bookmark-count");
 const status = document.getElementById("app-status");
 const saveButton = form.querySelector('button[type="submit"]');
@@ -37,8 +38,24 @@ function render() {
   count.textContent = `(${bookmarks.length})`;
 }
 
+// render() replaces every card, so the Remove button that was just pressed is gone
+// and focus with it. Without this, keyboard users are sent back to the top of the page.
+function focusAfterRemove(index) {
+  const buttons = list.querySelectorAll('bookmark-card button[aria-label^="Remove "]');
+  // The next card has moved into the removed one's place. If the last card was
+  // removed, use the new last one. If none are left, use the list's heading.
+  const target = buttons[index] ?? buttons[buttons.length - 1] ?? listHeading;
+  target.focus();
+}
+
+// Says what just happened, on screen and to screen readers. The list itself isn't a
+// live region, because render() replaces every card and all of them could be read out.
+let sayTimer;
 function say(message) {
-  status.textContent = message;
+  // The short wait keeps it from colliding with the screen reader announcing moved
+  // focus. It also means "Saving…" only appears when saving is slow enough to notice.
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => { status.textContent = message; }, 150);
 }
 
 form.addEventListener("submit", async (event) => {
@@ -58,10 +75,15 @@ form.addEventListener("submit", async (event) => {
       url: form.elements.url.value,
       note: form.elements.note.value,
     });
-    bookmarks = [created, ...bookmarks];
-    render();
+    // It's safe on the server now, so clear the form straight away.
     form.reset();
     form.elements.title.focus();
+
+    // If the list is still loading, let it finish, or it would replace what we add
+    // here. The server may have included the new bookmark in it: don't show it twice.
+    await loading;
+    bookmarks = [created, ...bookmarks.filter((bookmark) => bookmark.id !== created.id)];
+    render();
     say(`Bookmark saved. ${bookmarks.length} in the list.`);
   } catch (error) {
     // 422: the server's rules said no. Its messages go beside the same fields.
@@ -84,20 +106,36 @@ list.addEventListener("bookmark-remove", async (event) => {
   const id = event.detail.id;
   try {
     await removeBookmark(id);
+    const index = bookmarks.findIndex((bookmark) => String(bookmark.id) === id);
+    // The visitor may have moved on while the server answered. Don't pull them back.
+    const focusInList = list.contains(document.activeElement);
     bookmarks = bookmarks.filter((bookmark) => String(bookmark.id) !== id);
     render();
+    if (focusInList) focusAfterRemove(index);
     say(`Bookmark removed. ${bookmarks.length} in the list.`);
   } catch (error) {
     say(`Not removed: ${error.message}`);
   }
 });
 
-try {
-  bookmarks = await getBookmarks();
-  render();
-} catch (error) {
-  const message = document.createElement("p");
-  message.className = "notice";
-  message.textContent = `Couldn't load bookmarks: ${error.message}`;
-  list.replaceChildren(message);
+// Holding Enter clicks a button repeatedly. Focus now lands on the next Remove
+// button, so without this one long press could delete several bookmarks.
+list.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.repeat) event.preventDefault();
+});
+
+async function loadBookmarks() {
+  try {
+    bookmarks = await getBookmarks();
+    render();
+  } catch (error) {
+    const message = document.createElement("p");
+    message.className = "notice";
+    message.setAttribute("role", "alert");
+    message.textContent = `Couldn't load bookmarks: ${error.message}`;
+    list.replaceChildren(message);
+  }
 }
+
+// A promise that finishes when loading does, even if it failed. Saving waits for it.
+const loading = loadBookmarks();

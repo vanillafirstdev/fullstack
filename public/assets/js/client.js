@@ -5,7 +5,7 @@
 // change now waits for the server before the list changes.
 import "./components/bookmark-card.js";
 import { getBookmarks, addBookmark, removeBookmark, ApiError } from "./lib/api.js";
-import { validateBookmark, showErrors } from "./lib/validate.js";
+import { validateBookmark, showErrors, clearFixedError } from "./lib/validate.js";
 
 const form = document.getElementById("bookmark-form");
 const list = document.getElementById("bookmark-list");
@@ -75,6 +75,9 @@ form.addEventListener("submit", async (event) => {
     saveButton.disabled = false;
   }
 });
+
+// Typing in any field bubbles up to the form, so one listener covers them all.
+form.addEventListener("input", (event) => clearFixedError(event.target));
 
 // One listener for every card's Remove button (event delegation).
 list.addEventListener("bookmark-remove", async (event) => {

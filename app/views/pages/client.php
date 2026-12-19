@@ -14,18 +14,18 @@
     <h2 id="add-heading">Add a bookmark</h2>
 
     <form class="stack" id="bookmark-form" novalidate>
-        <label>Title
-            <input name="title" maxlength="80" required aria-describedby="title-error">
+        <label for="bookmark-title">Title
+            <input id="bookmark-title" name="title" maxlength="80" required aria-describedby="title-error">
         </label>
         <p class="field-error" id="title-error" hidden></p>
 
-        <label>Address
-            <input name="url" type="url" placeholder="https://" required aria-describedby="url-error">
+        <label for="bookmark-url">Address
+            <input id="bookmark-url" name="url" type="url" placeholder="https://" required aria-describedby="url-error">
         </label>
         <p class="field-error" id="url-error" hidden></p>
 
-        <label>Note (optional)
-            <input name="note" maxlength="200" aria-describedby="note-error">
+        <label for="bookmark-note">Note (optional)
+            <input id="bookmark-note" name="note" maxlength="200" aria-describedby="note-error">
         </label>
         <p class="field-error" id="note-error" hidden></p>
 

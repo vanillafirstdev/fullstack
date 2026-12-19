@@ -1,11 +1,12 @@
 <?php
-// One field, with its error message linked for screen readers.
+// One field, with its error message linked for screen readers. The label wraps its
+// input AND names it with for/id, the only link some voice control software understands.
 $field = static function (string $name, string $label, array $errors, array $old, string $attrs = ''): string {
     $invalid = isset($errors[$name])
         ? ' aria-invalid="true" aria-describedby="' . e($name) . '-error"'
         : '';
-    $html = '<label>' . e($label)
-        . ' <input name="' . e($name) . '" value="' . e($old[$name] ?? '') . '"' . $attrs . $invalid . '></label>';
+    $html = '<label for="bookmark-' . e($name) . '">' . e($label)
+        . ' <input id="bookmark-' . e($name) . '" name="' . e($name) . '" value="' . e($old[$name] ?? '') . '"' . $attrs . $invalid . '></label>';
     if (isset($errors[$name])) {
         $html .= '<p class="field-error" id="' . e($name) . '-error">' . e($errors[$name]) . '</p>';
     }
@@ -27,7 +28,7 @@ $field = static function (string $name, string $label, array $errors, array $old
 <section>
     <h2>Add a bookmark</h2>
 
-    <form class="stack" method="post" action="bookmarks" novalidate>
+    <form class="stack" id="bookmark-form" method="post" action="bookmarks" novalidate>
         <?= Csrf::field() ?>
         <?= $field('title', 'Title', $errors, $old, ' maxlength="80" required') ?>
         <?= $field('url', 'Address', $errors, $old, ' type="url" placeholder="https://" required') ?>

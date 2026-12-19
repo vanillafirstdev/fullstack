@@ -1,5 +1,10 @@
 // public/assets/js/main.js — entry module. Browsers resolve these imports themselves.
 import "./components/bookmark-card.js";
+import { clearFixedError } from "./lib/validate.js";
+
+// The server adds the error messages; this clears each one once its field is fixed.
+// Only the home page has the form, hence the "?.".
+document.getElementById("bookmark-form")?.addEventListener("input", (event) => clearFixedError(event.target));
 
 const button = document.getElementById("refresh-count");
 const output = document.getElementById("api-count");

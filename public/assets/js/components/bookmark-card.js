@@ -8,6 +8,8 @@
 // delete anything itself: it announces "bookmark-remove" and lets the page decide.
 // Components that report events, rather than reach into the page's data, stay
 // reusable, which is why this file is identical in the Frontend and Full-Stack Kits.
+import { isWebUrl } from "../lib/validate.js";
+
 export class BookmarkCard extends HTMLElement {
   connectedCallback() {
     const id = this.getAttribute("bookmark-id") || "";
@@ -20,9 +22,11 @@ export class BookmarkCard extends HTMLElement {
 
     const heading = document.createElement("h3");
     // Only link http(s) addresses, even if bad data reached storage some other way.
-    if (/^https?:\/\//i.test(url)) {
+    if (isWebUrl(url)) {
       const link = document.createElement("a");
-      link.href = url;
+      // Use the full address the check read. A link would treat "https:example.com"
+      // as a page on this site, although the check reads it as https://example.com/.
+      link.href = new URL(url).href;
       link.rel = "noopener noreferrer";
       link.textContent = label;
       heading.append(link);
@@ -45,6 +49,8 @@ export class BookmarkCard extends HTMLElement {
     details.className = "btn btn-ghost";
     details.type = "button";
     details.textContent = "Details";
+    // Every card has this button, so its name says which bookmark it belongs to.
+    details.setAttribute("aria-label", `Details for ${label}`);
     details.addEventListener("click", () => this.openDetails(label, url, note));
 
     actions.append(details);
@@ -71,6 +77,10 @@ export class BookmarkCard extends HTMLElement {
     const dialog = document.createElement("dialog");
     const h = document.createElement("h3");
     h.textContent = label;
+    // Names the dialog after its heading, so screen readers say what opened. A fixed
+    // id is safe: only one of these is open at a time, and it's removed on close.
+    h.id = "bookmark-details-heading";
+    dialog.setAttribute("aria-labelledby", h.id);
     const address = document.createElement("p");
     address.className = "break";
     address.textContent = url;

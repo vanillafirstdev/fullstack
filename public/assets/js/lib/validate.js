@@ -34,20 +34,38 @@ export function validateBookmark(form) {
   return errors;
 }
 
+/** Show one field's message, or clear it when there is no text. */
+function setError(input, text) {
+  const message = document.getElementById(`${input.name}-error`);
+  if (text) {
+    input.setAttribute("aria-invalid", "true");
+  } else {
+    input.removeAttribute("aria-invalid");
+  }
+  message.textContent = text;
+  message.hidden = !text;
+}
+
+/**
+ * Call while the visitor types. Removes a field's error once it's fixed, but never
+ * adds one: being told off halfway through a word is worse than waiting for submit.
+ */
+export function clearFixedError(input) {
+  if (input.getAttribute("aria-invalid") !== "true") return;
+
+  // Submit trims the value, so spaces alone don't count as filled in. Only check the
+  // trimmed copy here: changing the real value would interrupt the visitor's typing.
+  const value = input.value.trim();
+  if (!input.checkValidity() || (input.required && value === "")) return;
+  if (input.name === "url" && !isWebUrl(value)) return;
+
+  setError(input, "");
+}
+
 /** Show or clear each field's message, wired for screen readers via aria-describedby. */
 export function showErrors(form, errors) {
   for (const name of Object.keys(MESSAGES)) {
-    const input = form.elements[name];
-    const message = document.getElementById(`${name}-error`);
-    if (errors[name]) {
-      input.setAttribute("aria-invalid", "true");
-      message.textContent = errors[name];
-      message.hidden = false;
-    } else {
-      input.removeAttribute("aria-invalid");
-      message.textContent = "";
-      message.hidden = true;
-    }
+    setError(form.elements[name], errors[name] ?? "");
   }
   const first = Object.keys(errors)[0];
   if (first) form.elements[first].focus();

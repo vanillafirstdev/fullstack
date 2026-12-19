@@ -62,7 +62,7 @@ form.addEventListener("submit", async (event) => {
     render();
     form.reset();
     form.elements.title.focus();
-    say(`Saved "${created.title}".`);
+    say(`Bookmark saved. ${bookmarks.length} in the list.`);
   } catch (error) {
     // 422: the server's rules said no. Its messages go beside the same fields.
     if (error instanceof ApiError && error.status === 422) {
@@ -83,7 +83,7 @@ list.addEventListener("bookmark-remove", async (event) => {
     await removeBookmark(id);
     bookmarks = bookmarks.filter((bookmark) => String(bookmark.id) !== id);
     render();
-    say("Removed.");
+    say(`Bookmark removed. ${bookmarks.length} in the list.`);
   } catch (error) {
     say(`Not removed: ${error.message}`);
   }

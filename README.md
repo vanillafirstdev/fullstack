@@ -81,6 +81,7 @@ my-app/
 ├── public/                     # Web root: the only folder a browser can reach
 │   ├── index.php               # Front controller: routes and dispatch
 │   ├── .htaccess
+│   ├── favicon.svg / favicon.ico   # The tab icon. Change both together
 │   └── assets/
 │       ├── css/  main.css, components.css
 │       └── js/   main.js, client.js, lib/api.js, lib/validate.js, components/bookmark-card.js
@@ -108,8 +109,8 @@ my-app/
 
 ## Adding a page
 
-1. Add a method to a controller that calls `View::render('pages/contact', ['title' => 'Contact']);`
-2. Create `app/views/pages/contact.php`.
+1. Add a method to a controller that calls `View::render('pages/contact', ['title' => 'Contact', 'description' => 'How to reach us.']);`
+2. Create `app/views/pages/contact.php`. Start it with `<h1 id="content" tabindex="-1">`, which the layout's skip link jumps to.
 3. Register it in `public/index.php`: `$router->get('/contact', [$home, 'contact']);`
 
 Link to it as `contact`, not `/contact`. Relative links are what make subfolder installs work.

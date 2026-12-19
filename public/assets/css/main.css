@@ -73,6 +73,9 @@ section { margin-block: 2.5rem; }
 
   & .nav {
     display: flex;
+    /* On narrow screens the links drop below the logo instead of running off the side. */
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
     align-items: center;
     justify-content: space-between;
     min-height: 64px;
@@ -82,7 +85,8 @@ section { margin-block: 2.5rem; }
 
   & .nav-links {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
     list-style: none;
     margin: 0;
     padding: 0;

@@ -18,23 +18,33 @@ class HomeController
             ->fetchAll();
 
         View::render('pages/home', [
-            'title'     => 'Home',
-            'bookmarks' => $bookmarks,
-            'errors'    => $_SESSION['errors'] ?? [],
-            'old'       => $_SESSION['old'] ?? [],
+            'title'       => 'Home',
+            'description' => 'A shared bookmark list built with plain PHP, SQLite, HTML, CSS and JavaScript. No build step.',
+            'bookmarks'   => $bookmarks,
+            'errors'      => $_SESSION['errors'] ?? [],
+            'old'         => $_SESSION['old'] ?? [],
         ]);
         unset($_SESSION['errors'], $_SESSION['old']);
     }
 
     public function about(): void
     {
-        View::render('pages/about', ['title' => 'About']);
+        View::render('pages/about', [
+            'title'       => 'About',
+            'description' => 'How the VanillaFirst Full-Stack Kit works: routes, controllers and templates in plain PHP, with no build step.',
+        ]);
     }
 
     // The same bookmarks, rendered in the browser by JavaScript calling the JSON API.
     public function client(): void
     {
-        View::render('pages/client', ['title' => 'Client-side', 'script' => 'client.js']);
+        View::render('pages/client', [
+            'title'       => 'Client-side',
+            'description' => 'The same shared bookmark list, rendered in the browser by JavaScript calling a JSON API.',
+            'script'      => 'client.js',
+            // What client.js imports. If you change its imports, change this list to match.
+            'modules'     => ['components/bookmark-card.js', 'lib/api.js', 'lib/validate.js'],
+        ]);
     }
 
     // POST /bookmarks — verify, validate, insert, redirect (Post/Redirect/Get).

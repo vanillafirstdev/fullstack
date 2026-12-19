@@ -1,4 +1,5 @@
 // public/assets/js/main.js — entry module. Browsers resolve these imports themselves.
+// The layout preloads them: if you change the imports, change its $modules list to match.
 import "./components/bookmark-card.js";
 import { clearFixedError } from "./lib/validate.js";
 

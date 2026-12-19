@@ -42,6 +42,8 @@ class HomeController
             'title'       => 'Client-side',
             'description' => 'The same shared bookmark list, rendered in the browser by JavaScript calling a JSON API.',
             'script'      => 'client.js',
+            // What client.js imports. If you change its imports, change this list to match.
+            'modules'     => ['components/bookmark-card.js', 'lib/api.js', 'lib/validate.js'],
         ]);
     }
 

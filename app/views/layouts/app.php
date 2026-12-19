@@ -2,6 +2,10 @@
 // Which page this is, to mark its link in the menu.
 $path = request_path();
 
+// The page's entry module, and the files it imports (see modulepreload below).
+$script  ??= 'main.js';
+$modules ??= ['components/bookmark-card.js', 'lib/validate.js'];
+
 // This page's own address, for the skip link. <base> applies to every link, so a
 // plain href="#content" would open the home page instead of staying here.
 // The "./" keeps it inside this app, whatever address the visitor typed.
@@ -29,7 +33,11 @@ $here = './' . ltrim(substr((string) ($_SERVER['REQUEST_URI'] ?? '/'), strlen(ba
     <!-- The session's CSRF token, for fetch() calls that write (see assets/js/lib/api.js). -->
     <meta name="csrf-token" content="<?= e(Csrf::token()) ?>">
     <!-- Module scripts are deferred by default. No bundler involved. -->
-    <script type="module" src="assets/js/<?= e($script ?? 'main.js') ?>"></script>
+    <script type="module" src="assets/js/<?= e($script) ?>"></script>
+    <!-- Without these lines the browser only finds the imports after the entry module arrives. -->
+<?php foreach ($modules as $module): ?>
+    <link rel="modulepreload" href="assets/js/<?= e($module) ?>">
+<?php endforeach ?>
 </head>
 <body>
 <header class="site-header">

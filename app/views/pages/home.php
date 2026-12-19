@@ -13,7 +13,7 @@ $field = static function (string $name, string $label, array $errors, array $old
 };
 ?>
 <section class="intro">
-    <h1>It runs.</h1>
+    <h1 id="content" tabindex="-1">It runs.</h1>
     <p>This page was routed by <code>app/Router.php</code>, read from SQLite in WAL mode,
        rendered by a plain PHP template and enhanced by a native Web Component.
        Edit any file and refresh.</p>

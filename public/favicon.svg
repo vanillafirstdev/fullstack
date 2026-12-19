@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A bookmark ribbon in the site's accent and text colors. favicon.ico is a copy for older browsers. -->
+  <rect width="32" height="32" rx="7" fill="#e5a93c"/>
+  <path d="M10 7h12v18l-6-4.5L10 25z" fill="#1a1918"/>
+</svg>

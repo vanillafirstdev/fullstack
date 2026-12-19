@@ -1,5 +1,5 @@
 <section class="intro">
-    <h1>The same bookmarks, from JavaScript.</h1>
+    <h1 id="content" tabindex="-1">The same bookmarks, from JavaScript.</h1>
     <p>The home page renders the list on the server and saves with a classic form post.
        This page does it the other way: the HTML arrives empty, and
        <code>assets/js/client.js</code> fills it by calling this kit's own JSON API

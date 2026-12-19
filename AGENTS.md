@@ -35,8 +35,8 @@ Classes load by name: `Controllers\BlogController` → `app/Controllers/BlogCont
 
 ## Adding a page
 
-1. Add a public method to a controller that ends with `View::render('pages/name', ['title' => '...']);`
-2. Create `app/views/pages/name.php`.
+1. Add a public method to a controller that ends with `View::render('pages/name', ['title' => '...', 'description' => '...']);`
+2. Create `app/views/pages/name.php`. Its `<h1>` needs `id="content" tabindex="-1"`, which the layout's skip link jumps to.
 3. Register it in `public/index.php`: `$router->get('/name', [$controller, 'method']);`
 
 Don't name a route after a top-level folder (`/app`, `/database`, `/storage`, `/server`, `/public`). In a subfolder install Apache finds the real folder first and answers 403.

@@ -17,10 +17,13 @@ class Http
         // Content-Security-Policy: the browser only runs scripts and styles from
         // our own origin. An injected <script> or onclick="" is refused, which is
         // why this kit has no inline JavaScript or CSS. Keep it that way.
+        // require-trusted-types-for: the browser refuses innerHTML = "text" too.
+        // base-uri stays 'self', not 'none', because the layout needs its <base> tag.
         header(
             "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; "
             . "img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; "
-            . "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+            . "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; "
+            . "require-trusted-types-for 'script'"
         );
 
         // Don't guess content types: a text file is never run as a script.
